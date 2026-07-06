@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REALITY RPG</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&display=swap');
+
+:root{
+  --bg-void: #0a0810;
+  --bg-panel: #15111c;
+  --bg-panel-2: #1c1626;
+  --border-dim: #3a2f42;
+  --gold: #d4af37;
+  --gold-bright: #f5d98a;
+  --gold-dim: #8a7226;
+  --red-accent: #6e1423;
+  --red-bright: #a3283f;
+  --purple: #4b2e70;
+  --text: #e8dfd0;
+  --text-muted: #8f8496;
+  --body-color: #b23a48;
+  --mind-color: #3a7ca5;
+  --disc-color: #9a6b2f;
+  --shadow-deep: rgba(0,0,0,0.7);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(75,46,112,0.25), transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(110,20,35,0.2), transparent 55%),
+    var(--bg-void);
+  min-height:100vh;
+  font-family:'Cormorant Garamond', serif;
+  color:var(--text);
+  padding:16px;
+}
+
+.container{
+  max-width:900px;
+  margin:0 auto;
+}
+
+h1,h2,h3, .gothic{
+  font-family:'Cinzel Decorative', serif;
+}
+
+/* ===== HEADER ===== */
+.header{
+  background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  border:1px solid var(--border-dim);
+  border-radius:10px;
+  padding:20px;
+  box-shadow: 0 8px 30px var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,0.03);
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  opacity:0.4; height:1px; top:0;
+}
+.title-row{
+  display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;
+}
+.game-title{
+  font-size:1.9em;
+  color:var(--gold-bright);
+  letter-spacing:2px;
+  text-shadow: 0 0 18px rgba(212,175,55,0.4), 0 2px 4px #000;
+}
+.reset-btn{
+  background:transparent; border:1px solid var(--border-dim); color:var(--text-muted);
+  font-family:'Cormorant Garamond', serif; font-size:0.85em; padding:5px 10px; border-radius:6px; cursor:pointer;
+}
+.reset-btn:hover{ border-color:var(--red-bright); color:var(--red-bright); }
+
+.name-block{
+  display:flex; align-items:center; gap:12px; margin-top:12px; flex-wrap:wrap;
+}
+.char-name{
+  font-size:1.4em; color:var(--text); cursor:pointer; border-bottom:1px dashed var(--gold-dim);
+  font-style:italic;
+}
+.char-name input{
+  background:var(--bg-void); border:1px solid var(--gold-dim); color:var(--gold-bright);
+  font-family:'Cormorant Garamond', serif; font-size:1em; padding:2px 8px; border-radius:4px;
+}
+.level-badge{
+  background:radial-gradient(circle, var(--gold-dim), #2a2210);
+  border:2px solid var(--gold);
+  color:var(--gold-bright);
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  font-family:'Cinzel Decorative', serif; font-size:0.85em; font-weight:700;
+  box-shadow: 0 0 15px rgba(212,175,55,0.3);
+}
+.level-badge small{font-size:0.55em; color:var(--text-muted); font-family:'Cormorant Garamond', serif;}
+
+.xp-wrap{ margin-top:14px; }
+.xp-label{ display:flex; justify-content:space-between; font-size:0.85em; color:var(--text-muted); margin-bottom:4px;}
+.xp-bar-bg{
+  background:#100c16; border:1px solid var(--border-dim); border-radius:20px; height:16px; overflow:hidden;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+}
+.xp-bar-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-bright));
+  box-shadow: 0 0 10px rgba(212,175,55,0.7);
+  transition: width 0.6s ease;
+  border-radius:20px;
+}
+
+.streak-row{
+  margin-top:12px; display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:1em;
+}
+.streak-fire{ font-size:1.3em; filter:drop-shadow(0 0 6px rgba(255,120,0,0.6)); }
+.streak-num{ color:var(--gold-bright); font-weight:700; }
+.diff-badge{
+  margin-left:auto; font-family:'Cinzel Decorative', serif; font-size:0.7em; letter-spacing:1px;
+  color:var(--gold); border:1px solid var(--gold-dim); padding:3px 10px; border-radius:12px; text-transform:uppercase;
+  cursor:pointer;
+}
+
+/* ===== STATS ===== */
+.stats-row{
+  display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;
+}
+.stat-card{
+  flex:1; min-width:150px;
+  background:var(--bg-panel);
+  border:1px solid var(--border-dim);
+  border-radius:10px;
+  padding:14px;
+  text-align:center;
+}
+.stat-icon{ font-size:1.6em; }
+.stat-name{ font-family:'Cinzel Decorative', serif; font-size:0.8em; letter-spacing:1px; margin:6px 0; color:var(--text-muted); text-transform:uppercase;}
+.stat-value{ font-size:1.6em; font-weight:700; }
+.stat-bar-bg{ background:#100c16; border-radius:10px; height:10px; margin-top:8px; overflow:hidden; border:1px solid var(--border-dim);}
+.stat-bar-fill{ height:100%; border-radius:10px; transition:width 0.6s ease;}
+
+.stat-card.body .stat-value{ color:var(--body-color); }
+.stat-card.body .stat-bar-fill{ background:linear-gradient(90deg,#5a1620,var(--body-color)); }
+.stat-card.mind .stat-value{ color:var(--mind-color); }
+.stat-card.mind .stat-bar-fill{ background:linear-gradient(90deg,#1c4a63,var(--mind-color)); }
+.stat-card.disc .stat-value{ color:var(--disc-color); }
+.stat-card.disc .stat-bar-fill{ background:linear-gradient(90deg,#5a4318,var(--disc-color)); }
+
+/* ===== TABS ===== */
+.tabs{
+  display:flex; gap:4px; margin-top:20px; border-bottom:1px solid var(--border-dim);
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+.tab-btn{
+  background:transparent; border:none; color:var(--text-muted);
+  font-family:'Cinzel Decorative', serif; font-size:0.85em; letter-spacing:1px;
+  padding:10px 18px; cursor:pointer; border-bottom:2px solid transparent;
+  flex-shrink:0; white-space:nowrap;
+}
+.tab-btn.active{ color:var(--gold-bright); border-bottom:2px solid var(--gold); }
+
+.tab-content{ display:none; margin-top:18px; }
+.tab-content.active{ display:block; }
+
+/* ===== QUESTS ===== */
+.quest-card{
+  background:var(--bg-panel);
+  border:1px solid var(--border-dim);
+  border-left:4px solid var(--gold-dim);
+  border-radius:8px;
+  padding:16px;
+  margin-bottom:12px;
+  display:flex; align-items:flex-start; gap:14px;
+  transition: opacity 0.4s ease;
+}
+.quest-card.done{ opacity:0.55; border-left-color:#3a3a3a; }
+.quest-card .stat-tag{ font-size:1.5em; line-height:1;}
+.quest-body{ flex:1; }
+.quest-title{ font-size:0.75em; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); font-family:'Cinzel Decorative', serif;}
+.quest-desc{ font-size:1.15em; margin-top:4px; }
+.quest-card.done .quest-desc{ text-decoration:line-through; color:var(--text-muted); }
+.quest-xp{ font-size:0.85em; color:var(--gold); margin-top:6px; }
+
+.checkbox{
+  appearance:none; -webkit-appearance:none;
+  width:28px; height:28px; min-width:28px;
+  border:2px solid var(--gold-dim); border-radius:6px;
+  background:var(--bg-void);
+  cursor:pointer; position:relative;
+  transition: all 0.2s ease;
+}
+.checkbox:checked{
+  background: var(--gold);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(212,175,55,0.6);
+}
+.checkbox:checked::after{
+  content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#1a1400; font-weight:900; font-size:1.1em;
+}
+.checkbox:disabled{ cursor:default; }
+
+.hero-title-badge{
+  display:block; font-size:0.85em; color:var(--gold-dim); font-style:italic; margin-top:6px; letter-spacing:0.5px;
+}
+
+/* ===== CHARACTER TAB ===== */
+.avatar-wrap{ text-align:center; padding:10px 10px 20px; }
+.avatar-circle{
+  width:130px; height:130px; border-radius:50%; margin:0 auto;
+  display:flex; align-items:center; justify-content:center; font-size:3.6em;
+  background:radial-gradient(circle, var(--bg-panel-2), var(--bg-void));
+  border:3px solid var(--gold);
+  box-shadow:0 0 30px rgba(212,175,55,0.35), inset 0 0 20px rgba(0,0,0,0.5);
+}
+.avatar-tier-name{
+  font-family:'Cinzel Decorative', serif; color:var(--gold-bright); font-size:1.3em;
+  margin-top:14px; letter-spacing:1px;
+}
+.avatar-title{ color:var(--text-muted); font-style:italic; margin-top:4px; min-height:1.2em; }
+.tier-progress-wrap{ max-width:320px; margin:18px auto 0; }
+.tier-progress-label{
+  font-size:0.8em; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:4px;
+}
+
+.tier-item, .title-item{
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:8px;
+  padding:12px 14px; margin-bottom:8px; opacity:0.4; transition:opacity 0.3s ease;
+}
+.tier-item.unlocked, .title-item.unlocked{ opacity:1; border-color:var(--gold-dim); }
+.tier-item.current, .title-item.current{ border-color:var(--gold); box-shadow:0 0 14px rgba(212,175,55,0.25); }
+.tier-item .t-icon, .title-item .t-icon{ font-size:1.6em; min-width:1.3em; text-align:center; }
+.tier-item .t-name, .title-item .t-name{ font-family:'Cinzel Decorative', serif; font-size:0.85em; color:var(--text); }
+.tier-item .t-range, .title-item .t-range{ font-size:0.75em; color:var(--text-muted); margin-left:auto; text-align:right; }
+.t-locked-label{ font-size:0.7em; color:var(--text-muted); }
+
+/* ===== HISTORY ===== */
+.history-card{
+  background:var(--bg-panel);
+  border:1px solid var(--border-dim);
+  border-radius:8px;
+  padding:14px 16px;
+  margin-bottom:10px;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+}
+.history-date{ font-family:'Cinzel Decorative', serif; font-size:0.9em; color:var(--gold-bright); }
+.history-icons{ display:flex; gap:10px; font-size:1.2em; }
+.history-icons span.faded{ opacity:0.25; }
+.history-full{ font-size:0.8em; color:var(--gold); border:1px solid var(--gold-dim); padding:2px 8px; border-radius:12px;}
+.empty-msg{ color:var(--text-muted); font-style:italic; text-align:center; padding:30px 0;}
+
+/* ===== LEVEL UP OVERLAY ===== */
+.levelup-overlay{
+  position:fixed; inset:0; background:rgba(5,3,8,0.92);
+  display:none; align-items:center; justify-content:center; flex-direction:column;
+  z-index:1000; text-align:center; padding:20px;
+}
+.levelup-overlay.show{ display:flex; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+.levelup-text{
+  font-family:'Cinzel Decorative', serif;
+  font-size:2.4em;
+  color:var(--gold-bright);
+  text-shadow: 0 0 30px var(--gold), 0 0 60px rgba(212,175,55,0.6);
+  animation: levelPulse 1.2s ease-in-out infinite;
+  letter-spacing:3px;
+}
+@keyframes levelPulse{
+  0%,100%{ transform:scale(1); }
+  50%{ transform:scale(1.08); }
+}
+.levelup-sub{ font-size:1.3em; color:var(--text); margin-top:14px; }
+.levelup-newlevel{ font-size:4em; color:var(--gold); margin:10px 0; text-shadow:0 0 40px var(--gold);}
+.levelup-boosts{ color:var(--text-muted); margin-top:10px; font-size:1.1em;}
+.levelup-close{
+  margin-top:26px; background:transparent; border:1px solid var(--gold-dim); color:var(--gold-bright);
+  font-family:'Cinzel Decorative', serif; padding:10px 24px; border-radius:6px; cursor:pointer; font-size:0.85em; letter-spacing:1px;
+}
+.levelup-close:hover{ background:rgba(212,175,55,0.1); }
+
+.rays{
+  position:absolute; inset:0; pointer-events:none;
+  background: repeating-conic-gradient(from 0deg, rgba(212,175,55,0.06) 0deg 10deg, transparent 10deg 20deg);
+  animation: spin 20s linear infinite;
+}
+@keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* ===== DIFFICULTY OVERLAY ===== */
+.diff-options{
+  display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; justify-content:center; max-width:700px;
+}
+.diff-card{
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:10px;
+  padding:20px 18px; width:190px; cursor:pointer; text-align:center;
+  transition: all 0.2s ease;
+}
+.diff-card:hover{ border-color:var(--gold); box-shadow:0 0 20px rgba(212,175,55,0.25); transform:translateY(-3px); }
+.diff-card .diff-icon{ font-size:2em; }
+.diff-card .diff-name{ font-family:'Cinzel Decorative', serif; color:var(--gold-bright); font-size:1em; margin:10px 0 6px; letter-spacing:1px;}
+.diff-card .diff-desc{ font-size:0.9em; color:var(--text-muted); line-height:1.4;}
+.diff-card.selected{ border-color:var(--gold); box-shadow:0 0 20px rgba(212,175,55,0.35); }
+.diff-card.diff-hyper{ border-color:var(--red-accent); }
+.diff-card.diff-hyper .diff-name{ color:var(--red-bright); }
+.diff-card.diff-hyper:hover{ border-color:var(--red-bright); box-shadow:0 0 24px rgba(163,40,63,0.4); }
+.diff-card.diff-hyper.selected{ border-color:var(--red-bright); box-shadow:0 0 24px rgba(163,40,63,0.5); }
+.diff-skip{
+  margin-top:24px; background:transparent; border:none; color:var(--text-muted);
+  font-family:'Cormorant Garamond', serif; font-size:0.9em; cursor:pointer; text-decoration:underline;
+}
+
+footer{ text-align:center; color:var(--text-muted); font-size:0.8em; margin:30px 0 10px; letter-spacing:1px;}
+
+/* ===== QUEST CONTROLS / EDIT ===== */
+.quest-controls{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.quest-edit-btn{
+  background:transparent; border:1px solid var(--border-dim); color:var(--text-muted);
+  width:26px; height:26px; border-radius:6px; cursor:pointer; font-size:0.85em; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+}
+.quest-edit-btn:hover{ border-color:var(--gold); color:var(--gold-bright); }
+.quest-edit-wrap{ flex:1; }
+.quest-edit-input{
+  width:100%; min-height:64px; resize:vertical;
+  background:var(--bg-void); border:1px solid var(--gold-dim); color:var(--text);
+  font-family:'Cormorant Garamond', serif; font-size:1.05em; padding:8px 10px; border-radius:6px;
+}
+.quest-edit-btns{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.quest-edit-btns button{
+  background:transparent; border:1px solid var(--border-dim); color:var(--text-muted);
+  font-family:'Cormorant Garamond', serif; font-size:0.85em; padding:6px 12px; border-radius:6px; cursor:pointer;
+}
+.quest-edit-save{ border-color:var(--gold-dim) !important; color:var(--gold-bright) !important; }
+.quest-edit-save:hover{ background:rgba(212,175,55,0.12); }
+.quest-edit-reroll:hover{ border-color:var(--mind-color) !important; color:var(--mind-color) !important; }
+.quest-edit-cancel:hover{ border-color:var(--red-bright) !important; color:var(--red-bright) !important; }
+.edited-tag{ font-size:0.7em; color:var(--gold-dim); font-style:italic; margin-left:6px; }
+
+/* ===== BONUS QUEST ===== */
+.quest-card.bonus{
+  border-left-color: var(--purple);
+  background: linear-gradient(120deg, var(--bg-panel), #201a30);
+  box-shadow: 0 0 16px rgba(75,46,112,0.25);
+}
+.quest-card.bonus .quest-xp{ color:var(--gold-bright); font-weight:700; }
+.quest-card.bonus .quest-title{ color:#b79fe0; }
+
+/* ===== FAIL BADGE IN HISTORY ===== */
+.history-fail{
+  font-size:0.75em; color:var(--red-bright); border:1px solid var(--red-accent);
+  padding:2px 8px; border-radius:12px;
+}
+
+/* ===== INVENTORY / RELICS ===== */
+.relic-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:14px; }
+.relic-card{
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:10px;
+  padding:16px 10px; text-align:center; opacity:0.35; transition: all 0.3s ease;
+}
+.relic-card.unlocked{
+  opacity:1; border-color:var(--gold-dim);
+  box-shadow: 0 0 16px rgba(212,175,55,0.2);
+}
+.relic-icon{ font-size:2.2em; filter:drop-shadow(0 0 6px rgba(212,175,55,0.3)); }
+.relic-name{ font-family:'Cinzel Decorative', serif; font-size:0.8em; color:var(--gold-bright); margin:8px 0 4px; letter-spacing:0.5px; }
+.relic-desc{ font-size:0.82em; color:var(--text-muted); line-height:1.3; min-height:2.4em; }
+.relic-date{ font-size:0.7em; color:var(--gold-dim); margin-top:6px; }
+.relic-locked-label{ font-size:0.72em; color:var(--text-muted); margin-top:6px; }
+
+/* ===== ACHIEVEMENTS ===== */
+.ach-grid{ display:flex; flex-direction:column; gap:10px; }
+.ach-card{
+  display:flex; align-items:center; gap:14px;
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:8px;
+  padding:12px 14px; opacity:0.4; transition: opacity 0.3s ease;
+}
+.ach-card.unlocked{ opacity:1; border-color:var(--gold-dim); box-shadow:0 0 12px rgba(212,175,55,0.15); }
+.ach-icon{ font-size:1.8em; min-width:1.4em; text-align:center; }
+.ach-name{ font-family:'Cinzel Decorative', serif; font-size:0.85em; color:var(--text); }
+.ach-desc{ font-size:0.8em; color:var(--text-muted); margin-top:2px; }
+.ach-status{ margin-left:auto; font-size:0.75em; color:var(--gold-dim); text-align:right; white-space:nowrap; }
+.ach-card.unlocked .ach-status{ color:var(--gold-bright); }
+
+/* ===== TOASTS ===== */
+.toast-container{
+  position:fixed; top:16px; right:16px; z-index:2000;
+  display:flex; flex-direction:column; gap:10px; max-width:320px;
+}
+.toast{
+  background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  border:1px solid var(--gold-dim); border-radius:8px; padding:12px 16px;
+  color:var(--gold-bright); font-size:0.95em;
+  box-shadow:0 8px 24px var(--shadow-deep), 0 0 16px rgba(212,175,55,0.25);
+  animation: toastIn 0.4s ease, toastOut 0.4s ease 3.6s forwards;
+}
+@keyframes toastIn{ from{opacity:0; transform:translateX(30px);} to{opacity:1; transform:translateX(0);} }
+@keyframes toastOut{ from{opacity:1;} to{opacity:0; transform:translateX(30px);} }
+
+/* ===== ЛИЧНЫЙ КВЕСТ ===== */
+.quest-card.personal{ border-left-color:#4a8f5c; }
+.quest-card.personal .quest-title{ color:#7fd39a; }
+.personal-setup{
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:8px;
+  padding:14px 16px; margin-bottom:14px;
+}
+.personal-setup-title{ font-family:'Cinzel Decorative', serif; font-size:0.8em; color:var(--gold-bright); letter-spacing:1px; margin-bottom:8px; }
+.personal-setup input[type="text"]{
+  width:100%; background:var(--bg-void); border:1px solid var(--gold-dim); color:var(--text);
+  font-family:'Cormorant Garamond', serif; font-size:1.05em; padding:8px 10px; border-radius:6px; margin-bottom:10px;
+}
+.personal-setup-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.personal-setup-row label{ display:flex; align-items:center; gap:6px; font-size:0.9em; color:var(--text-muted); cursor:pointer; }
+.personal-setup button{
+  background:transparent; border:1px solid var(--gold-dim); color:var(--gold-bright);
+  font-family:'Cormorant Garamond', serif; font-size:0.9em; padding:6px 14px; border-radius:6px; cursor:pointer;
+}
+.personal-setup button:hover{ background:rgba(212,175,55,0.12); }
+
+/* ===== ЗАМЕТКА ДНЯ ===== */
+.note-wrap{
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:8px;
+  padding:14px 16px; margin-top:16px;
+}
+.note-title{ font-family:'Cinzel Decorative', serif; font-size:0.8em; color:var(--gold-bright); letter-spacing:1px; margin-bottom:8px; }
+.note-wrap textarea{
+  width:100%; min-height:70px; resize:vertical;
+  background:var(--bg-void); border:1px solid var(--border-dim); color:var(--text);
+  font-family:'Cormorant Garamond', serif; font-size:1.05em; padding:8px 10px; border-radius:6px;
+}
+.note-saved-hint{ font-size:0.75em; color:var(--text-muted); margin-top:6px; min-height:1em; }
+.history-note{ font-size:0.85em; color:var(--text-muted); font-style:italic; margin-top:6px; width:100%; }
+
+/* ===== РЕСУРСЫ / КНОПКИ ВОССТАНОВЛЕНИЯ ===== */
+.resource-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.resource-btn{
+  background:var(--bg-panel); border:1px solid var(--border-dim); color:var(--text-muted);
+  font-family:'Cormorant Garamond', serif; font-size:0.88em; padding:8px 14px; border-radius:8px;
+  cursor:pointer; display:flex; align-items:center; gap:6px;
+}
+.resource-btn:hover:not(:disabled){ border-color:var(--gold); color:var(--gold-bright); }
+.resource-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+.resource-btn .count{ color:var(--gold-bright); font-weight:700; }
+
+/* ===== НЕДЕЛЬНЫЙ КВЕСТ ===== */
+.weekly-card{
+  background:linear-gradient(120deg, var(--bg-panel), #201a30);
+  border:1px solid var(--border-dim); border-left:4px solid var(--purple);
+  border-radius:8px; padding:14px 16px; margin-bottom:16px;
+}
+.weekly-title{ font-family:'Cinzel Decorative', serif; font-size:0.85em; color:#b79fe0; letter-spacing:1px; }
+.weekly-desc{ font-size:0.9em; color:var(--text-muted); margin:6px 0 10px; }
+.weekly-progress-label{ display:flex; justify-content:space-between; font-size:0.85em; color:var(--text-muted); margin-bottom:4px; }
+.weekly-bar-bg{ background:#100c16; border:1px solid var(--border-dim); border-radius:20px; height:12px; overflow:hidden; }
+.weekly-bar-fill{ height:100%; background:linear-gradient(90deg, var(--purple), #8a6fc2); transition:width 0.5s ease; }
+.weekly-claimed{ font-size:0.8em; color:var(--gold-bright); margin-top:8px; }
+
+/* ===== ДУЭЛЬ ===== */
+.quest-card.duel{
+  border-left-color: var(--red-bright);
+  background: linear-gradient(120deg, var(--bg-panel), #2a1418);
+  box-shadow: 0 0 16px rgba(163,40,63,0.25);
+}
+.quest-card.duel .quest-title{ color:var(--red-bright); }
+.quest-card.duel .quest-xp{ color:var(--gold-bright); }
+.duel-risk{ font-size:0.8em; color:var(--red-bright); margin-top:2px; }
+
+/* ===== ГРАФИКИ ===== */
+.chart-toggle{ display:flex; gap:8px; margin-bottom:14px; }
+.chart-toggle button{
+  background:transparent; border:1px solid var(--border-dim); color:var(--text-muted);
+  font-family:'Cinzel Decorative', serif; font-size:0.75em; letter-spacing:1px; padding:6px 14px;
+  border-radius:6px; cursor:pointer;
+}
+.chart-toggle button.active{ border-color:var(--gold); color:var(--gold-bright); }
+.chart-box{
+  background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:10px;
+  padding:14px; margin-bottom:18px;
+}
+.chart-box-title{ font-size:0.8em; color:var(--text-muted); margin-bottom:10px; letter-spacing:0.5px; }
+.chart-summary-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+.chart-summary-item{ flex:1; min-width:110px; background:var(--bg-panel); border:1px solid var(--border-dim); border-radius:8px; padding:10px; text-align:center; }
+.chart-summary-val{ font-size:1.4em; color:var(--gold-bright); font-weight:700; }
+.chart-summary-lbl{ font-size:0.72em; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-top:2px; }
+
+/* ===== ЭКСПОРТ / JSON ===== */
+.export-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.export-row button, .export-row label{
+  background:transparent; border:1px solid var(--border-dim); color:var(--text-muted);
+  font-family:'Cormorant Garamond', serif; font-size:0.88em; padding:8px 14px; border-radius:8px; cursor:pointer;
+}
+.export-row button:hover, .export-row label:hover{ border-color:var(--gold); color:var(--gold-bright); }
+.export-row input[type="file"]{ display:none; }
+
+@media(max-width:520px){
+  .game-title{ font-size:1.4em; }
+  .levelup-text{ font-size:1.6em; }
+  .levelup-newlevel{ font-size:2.8em; }
+  .toast-container{ left:12px; right:12px; top:12px; max-width:none; }
+  .relic-grid{ grid-template-columns:repeat(auto-fill, minmax(115px,1fr)); }
+  .chart-summary-item{ min-width:90px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="rays" style="opacity:0.3;"></div>
+    <div class="title-row">
+      <div class="game-title">⚔ REALITY RPG ⚔</div>
+      <div style="display:flex; gap:8px;">
+        <button class="reset-btn" id="difficultyBtn">Сложность</button>
+        <button class="reset-btn" id="resetBtn">Сбросить прогресс</button>
+      </div>
+    </div>
+
+    <div class="name-block">
+      <span class="gothic" style="color:var(--text-muted); font-size:0.85em;">ГЕРОЙ:</span>
+      <span class="char-name" id="charNameDisplay">Безымянный Герой</span>
+      <div class="level-badge" id="levelBadge">1<small>LVL</small></div>
+    </div>
+    <span class="hero-title-badge" id="titleBadge"></span>
+
+    <div class="xp-wrap">
+      <div class="xp-label"><span>Опыт</span><span id="xpLabel">0 / 100</span></div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="streak-row">
+      <span class="streak-fire">🔥</span>
+      <span>Серия дней: <span class="streak-num" id="streakVal">0</span></span>
+      <span class="diff-badge" id="diffBadge">Продвинутый</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card body">
+      <div class="stat-icon">💪</div>
+      <div class="stat-name">Тело</div>
+      <div class="stat-value" id="bodyVal">10</div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bodyBar" style="width:10%"></div></div>
+    </div>
+    <div class="stat-card mind">
+      <div class="stat-icon">🧠</div>
+      <div class="stat-name">Разум</div>
+      <div class="stat-value" id="mindVal">10</div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="mindBar" style="width:10%"></div></div>
+    </div>
+    <div class="stat-card disc">
+      <div class="stat-icon">🕯️</div>
+      <div class="stat-name">Дисциплина</div>
+      <div class="stat-value" id="discVal">10</div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="discBar" style="width:10%"></div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="quests">Квесты дня</button>
+    <button class="tab-btn" data-tab="character">Персонаж</button>
+    <button class="tab-btn" data-tab="inventory">🎒 Артефакты</button>
+    <button class="tab-btn" data-tab="achievements">🏆 Ачивки</button>
+    <button class="tab-btn" data-tab="stats">Статистика</button>
+    <button class="tab-btn" data-tab="charts">📊 Графики</button>
+  </div>
+
+  <div class="tab-content active" id="tab-quests">
+    <div class="resource-row" id="resourceRow"></div>
+    <div class="weekly-card" id="weeklyCard" style="display:none;"></div>
+    <div id="questsList"></div>
+    <div class="personal-setup" id="personalSetup"></div>
+    <div class="note-wrap">
+      <div class="note-title">📝 ЗАМЕТКА К ДНЮ</div>
+      <textarea id="dayNoteInput" maxlength="500" placeholder="Как прошёл день? Что получилось, что нет..."></textarea>
+      <div class="note-saved-hint" id="noteSavedHint"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-character">
+    <div class="avatar-wrap">
+      <div class="avatar-circle" id="avatarIcon">🧍</div>
+      <div class="avatar-tier-name" id="avatarTierName">Начинающий</div>
+      <div class="avatar-title" id="avatarTitle"></div>
+
+      <div class="tier-progress-wrap">
+        <div class="tier-progress-label">
+          <span>До следующего ранга</span>
+          <span id="tierProgressLabel">0 / 20 lvl</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="tierProgressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:0.9em; margin:26px 0 12px; letter-spacing:1px;">РАНГИ</h3>
+    <div id="tierList"></div>
+
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:0.9em; margin:26px 0 12px; letter-spacing:1px;">ТИТУЛЫ</h3>
+    <div id="titleList"></div>
+  </div>
+
+  <div class="tab-content" id="tab-inventory">
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:1em; margin-bottom:6px; letter-spacing:1px;">РЕЛИКВИИ СЕРИИ</h3>
+    <p style="color:var(--text-muted); font-size:0.9em; margin-bottom:16px;">За каждую значимую серию дней подряд герою выпадает реликвия — просто память о пути.</p>
+    <div class="relic-grid" id="relicGrid"></div>
+  </div>
+
+  <div class="tab-content" id="tab-achievements">
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:1em; margin-bottom:14px; letter-spacing:1px;">ДОСТИЖЕНИЯ</h3>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+
+  <div class="tab-content" id="tab-stats">
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:1em; margin-bottom:14px; letter-spacing:1px;">ЛЕТОПИСЬ ПОСЛЕДНИХ 7 ДНЕЙ</h3>
+    <div id="historyList"></div>
+    <h3 class="gothic" style="color:var(--gold-bright); font-size:0.9em; margin:26px 0 12px; letter-spacing:1px;">ДАННЫЕ ГЕРОЯ</h3>
+    <div class="export-row">
+      <button id="exportJsonBtn">⬇️ Экспорт JSON</button>
+      <label for="importJsonInput">⬆️ Импорт JSON</label>
+      <input type="file" id="importJsonInput" accept="application/json">
+      <button id="exportCardBtn">🖼️ Карточка дня</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-charts">
+    <div class="chart-toggle">
+      <button class="chart-range-btn active" data-range="week">Неделя</button>
+      <button class="chart-range-btn" data-range="month">Месяц</button>
+    </div>
+    <div class="chart-summary-row" id="chartSummaryRow"></div>
+    <div class="chart-box">
+      <div class="chart-box-title">Опыт (XP) по дням</div>
+      <canvas id="xpChartCanvas" height="160"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Квестов выполнено по дням</div>
+      <canvas id="questsChartCanvas" height="160"></canvas>
+    </div>
+  </div>
+
+  <footer>Куй себя, как оружие, день за днём.</footer>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="levelup-overlay" id="levelUpOverlay">
+  <div class="rays"></div>
+  <div class="levelup-text">⚔ УРОВЕНЬ ПОВЫШЕН ⚔</div>
+  <div class="levelup-newlevel" id="newLevelNum">2</div>
+  <div class="levelup-sub">Твоя воля крепнет.</div>
+  <div class="levelup-boosts">Тело +5 · Разум +5 · Дисциплина +5</div>
+  <button class="levelup-close" id="levelUpClose">Продолжить путь</button>
+</div>
+
+<div class="levelup-overlay" id="diffOverlay">
+  <div class="rays"></div>
+  <div class="levelup-text" style="font-size:1.8em;">⚔ ВЫБЕРИ ПУТЬ ⚔</div>
+  <div class="levelup-sub">От этого зависит сложность заданий и награда в опыте.</div>
+  <div class="diff-options">
+    <div class="diff-card" data-diff="novice">
+      <div class="diff-icon">🕊️</div>
+      <div class="diff-name">Новичок</div>
+      <div class="diff-desc">Задания легче.<br>Опыт ×0.8</div>
+    </div>
+    <div class="diff-card" data-diff="advanced">
+      <div class="diff-icon">⚔️</div>
+      <div class="diff-name">Продвинутый</div>
+      <div class="diff-desc">Стандартная сложность.<br>Опыт ×1.0</div>
+    </div>
+    <div class="diff-card" data-diff="hardcore">
+      <div class="diff-icon">💀</div>
+      <div class="diff-name">Жёсткий</div>
+      <div class="diff-desc">Задания тяжелее.<br>Опыт ×1.6</div>
+    </div>
+    <div class="diff-card diff-hyper" data-diff="hyperhardcore">
+      <div class="diff-icon">🔥💀</div>
+      <div class="diff-name">ГИПЕР ХАРДКОР</div>
+      <div class="diff-desc">Алмазные отжимания, подтягивания, программирование.<br>Опыт ×2.2</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'realityRPG_state_v1';
+
+  const HABITS = [
+    'Никакого сахара сегодня',
+    'Холодный душ',
+    'Медитация {MED} минут',
+    'Подъем в 6:00 утра',
+    'Цифровой детокс на {DETOX} ч'
+  ];
+
+  const DIFFICULTY = {
+    novice:   { label:'Новичок',      taskMult:0.7, xpMult:0.8 },
+    advanced: { label:'Продвинутый',  taskMult:1.0, xpMult:1.0 },
+    hardcore: { label:'Жёсткий',      taskMult:1.4, xpMult:1.6 },
+    hyperhardcore: { label:'ГИПЕР ХАРДКОР', taskMult:1.5, xpMult:2.2 }
+  };
+
+  function todayStr(d){
+    d = d || new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function daysBetween(a,b){
+    const da = new Date(a+'T00:00:00');
+    const db = new Date(b+'T00:00:00');
+    return Math.round((db-da)/(1000*60*60*24));
+  }
+
+  function seededRandom(seedStr){
+    let h = 0;
+    for(let i=0;i<seedStr.length;i++){
+      h = Math.imul(31,h) + seedStr.charCodeAt(i) | 0;
+    }
+    return function(){
+      h = Math.imul(h ^ (h>>>15), h | 1);
+      h ^= h + Math.imul(h ^ (h>>>7), h | 61);
+      return ((h ^ (h>>>14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(arr, rng){ return arr[Math.floor(rng()*arr.length)]; }
+
+  // ===== QUEST POOL GENERATORS =====
+  function getMult(diffKey){ return (DIFFICULTY[diffKey] || DIFFICULTY.advanced).taskMult; }
+
+  function bodyPool(level, diffKey){
+    const m = getMult(diffKey);
+    let pool = [];
+    if(level<=5){
+      const reps = Math.round([10,14,18,22,25][level-1] * m);
+      pool.push(`Отжимания: ${reps} повторений`);
+      pool.push(`Отжимания: ${reps} повторений (можно в 2 подхода)`);
+    } else if(level<=10){
+      const idx = level-6;
+      const reps = Math.round([25,28,31,33,35][idx] * m);
+      const plank = Math.round([60,75,90,105,120][idx] * m);
+      pool.push(`Отжимания: ${reps} повт. + Планка: ${plank} сек`);
+      pool.push(`Планка: ${plank} сек + Отжимания: ${reps} повт.`);
+    } else {
+      const idx = level-11;
+      const burpees = Math.round((15 + idx*2) * m);
+      const pullups = Math.round((5 + Math.floor(idx/2)) * m);
+      const runKm = ((2 + idx*0.3) * m).toFixed(1);
+      pool.push(`Бёрпи: ${burpees} повторений`);
+      pool.push(`Подтягивания: ${pullups} повторений`);
+      pool.push(`Бег: ${runKm} км`);
+    }
+    return pool;
+  }
+
+  function mindPool(level, diffKey){
+    const m = getMult(diffKey);
+    let pool = [];
+    if(level<=5){
+      const pages = Math.round([10,15,20,25,30][level-1] * m);
+      pool.push(`Прочитать ${pages} страниц книги`);
+      pool.push(`Чтение: ${pages} страниц (нон-фикшн приветствуется)`);
+    } else if(level<=10){
+      const idx = level-6;
+      const pages = Math.round([30,35,40,45,50][idx] * m);
+      pool.push(`Прочитать ${pages} стр. + написать краткий конспект`);
+      pool.push(`Чтение ${pages} стр. с конспектом ключевых идей`);
+    } else {
+      const idx = level-11;
+      const minutes = Math.round((30 + idx*10) * m);
+      pool.push(`Изучение сложной темы: ${minutes} мин глубокого погружения`);
+      pool.push(`Онлайн-курс: ${minutes} мин занятий`);
+      pool.push(`Эссе по сложной теме (${(Math.floor(minutes/10))*100}+ слов)`);
+    }
+    return pool;
+  }
+
+  function discPool(level, diffKey){
+    const effectiveKey = diffKey === 'hyperhardcore' ? 'advanced' : diffKey;
+    const m = getMult(effectiveKey);
+    const med = Math.min(45, Math.round((5+level) * m));
+    const detox = Math.max(1, Math.round((1 + Math.floor(level/10)) * m));
+    const base = HABITS.map(h => h.replace('{MED}', med).replace('{DETOX}', detox));
+    let comboSize;
+    if(level<3) comboSize=1;
+    else if(level<11) comboSize=2;
+    else comboSize=3;
+    if(effectiveKey === 'hardcore') comboSize = Math.min(4, comboSize+1);
+    if(effectiveKey === 'novice') comboSize = Math.max(1, comboSize-1);
+    let pool = [];
+    for(let start=0; start<3; start++){
+      let combo = [];
+      for(let i=0;i<comboSize;i++){
+        combo.push(base[(start+i)%base.length]);
+      }
+      pool.push(combo.join(' + '));
+    }
+    return pool;
+  }
+
+  // ===== ГИПЕР ХАРДКОР: персональные пулы (алмазные отжимания + программирование) =====
+  function hyperBodyPool(level){
+    let pool = [];
+    if(level<=5){
+      const preset = [[4,10],[4,12],[5,10],[5,12],[6,10]][level-1];
+      const [sets, reps] = preset;
+      pool.push(`${sets} подхода по ${reps} алмазных отжиманий`);
+      pool.push(`${sets}×${reps} алмазных отжиманий (без отдыха больше 60 сек между подходами)`);
+    } else if(level<=10){
+      const idx = level-6;
+      const preset = [[4,12,5],[5,10,6],[5,12,7],[6,10,8],[6,12,10]][idx];
+      const [sets, reps, pullups] = preset;
+      pool.push(`${sets}×${reps} алмазных отжиманий + ${pullups} подтягиваний`);
+      pool.push(`${pullups} подтягиваний + ${sets}×${reps} алмазных отжиманий`);
+    } else {
+      const idx = level-11;
+      const sets = 6 + Math.floor(idx/3);
+      const reps = 12 + Math.floor(idx/2)*2;
+      const pullups = 10 + idx;
+      const burpees = 10 + idx*2;
+      const runKm = (1 + idx*0.2).toFixed(1);
+      pool.push(`${sets}×${reps} алмазных отжиманий + ${pullups} подтягиваний`);
+      pool.push(`${pullups} подтягиваний + ${burpees} бёрпи + ${sets}×${reps} алмазных отжиманий`);
+      pool.push(`Бег ${runKm} км + ${sets}×${reps} алмазных отжиманий`);
+    }
+    return pool;
+  }
+
+  function hyperMindPool(level){
+    let pool = [];
+    if(level<=5){
+      const minutes = [20,25,30,35,40][level-1];
+      pool.push(`Изучение программирования: ${minutes} минут`);
+      pool.push(`Программирование: ${minutes} минут практики`);
+    } else if(level<=10){
+      const idx = level-6;
+      const minutes = [40,45,50,55,60][idx];
+      pool.push(`Изучение программирования: ${minutes} минут + короткий конспект темы`);
+      pool.push(`Программирование: ${minutes} минут с заметками по новой теме`);
+    } else {
+      const idx = level-11;
+      const minutes = 60 + idx*10;
+      pool.push(`Изучение программирования: ${minutes} минут глубокого погружения`);
+      pool.push(`Программирование: ${minutes} минут (практика по сложной теме)`);
+    }
+    return pool;
+  }
+
+  function xpToNext(level){ return level*level*100; }
+
+  // ===== РАНГИ И ТИТУЛЫ =====
+  const TIERS = [
+    { min:1,   max:20,      name:'Начинающий',  icon:'🧍' },
+    { min:21,  max:40,      name:'Воин',        icon:'⚔️' },
+    { min:41,  max:60,      name:'Рыцарь',      icon:'🛡️' },
+    { min:61,  max:80,      name:'Чемпион',     icon:'🏆' },
+    { min:81,  max:100,     name:'Легенда',     icon:'👑' },
+    { min:101, max:Infinity,name:'Бессмертный', icon:'🌌' }
+  ];
+
+  const TITLES = [
+    { level:10,  name:'Стойкий Ученик' },
+    { level:20,  name:'Несгибаемый Воин' },
+    { level:30,  name:'Повелитель Дисциплины' },
+    { level:40,  name:'Хранитель Разума' },
+    { level:50,  name:'Рыцарь Воли' },
+    { level:60,  name:'Владыка Тела' },
+    { level:70,  name:'Мастер Пути' },
+    { level:80,  name:'Легенда Смертных' },
+    { level:90,  name:'Вознёсшийся' },
+    { level:100, name:'Бессмертный Дух' }
+  ];
+
+  function getTier(level){
+    return TIERS.find(t => level>=t.min && level<=t.max) || TIERS[TIERS.length-1];
+  }
+
+  function getCurrentTitle(level){
+    let cur = null;
+    for(const t of TITLES){ if(level>=t.level) cur = t; }
+    return cur;
+  }
+
+  // ===== РЕЛИКВИИ (за серии дней) =====
+  const RELIC_MILESTONES = [
+    { id:'relic7',   days:7,   icon:'🗿', name:'Осколок Воли',        desc:'Первый камень в фундаменте твоей дисциплины.' },
+    { id:'relic14',  days:14,  icon:'🕯️', name:'Свеча Неугасимая',    desc:'Две недели без единой слабости.' },
+    { id:'relic30',  days:30,  icon:'📿', name:'Чётки Стойкости',     desc:'Месяц пути, пройденный без остановки.' },
+    { id:'relic50',  days:50,  icon:'🗝️', name:'Ключ Внутренней Крепости', desc:'Дверь к новому уровню себя приоткрыта.' },
+    { id:'relic100', days:100, icon:'👑', name:'Корона Ста Дней',     desc:'Сотня дней — веха, которую помнят немногие.' },
+    { id:'relic200', days:200, icon:'🐉', name:'Клык Дракона',        desc:'Ты пережил и перерос собственные сомнения.' },
+    { id:'relic365', days:365, icon:'🌌', name:'Осколок Вечности',    desc:'Целый год верности себе. Легенда живёт.' }
+  ];
+
+  // ===== АЧИВКИ =====
+  const ACHIEVEMENTS = [
+    { id:'first_quest', icon:'🌱', name:'Первый шаг',            desc:'Выполни свой первый квест.',                cond: s => (s.totalQuestsCompleted||0) >= 1 },
+    { id:'streak7',     icon:'🔥', name:'Неделя Воли',           desc:'Продержи серию 7 дней подряд.',             cond: s => s.streak >= 7 },
+    { id:'streak30',    icon:'⚔️', name:'Месяц Стали',           desc:'Продержи серию 30 дней подряд.',            cond: s => s.streak >= 30 },
+    { id:'streak100',   icon:'👑', name:'Сотня Легенды',         desc:'Продержи серию 100 дней подряд.',           cond: s => s.streak >= 100 },
+    { id:'level10',     icon:'🥉', name:'Ученик Пути',           desc:'Достигни 10 уровня.',                       cond: s => s.level >= 10 },
+    { id:'level20',     icon:'🥈', name:'Несгибаемый',           desc:'Достигни 20 уровня.',                       cond: s => s.level >= 20 },
+    { id:'level50',     icon:'🥇', name:'Владыка Пути',          desc:'Достигни 50 уровня.',                       cond: s => s.level >= 50 },
+    { id:'balance',     icon:'⚖️', name:'Гармония Стихий',       desc:'Доведи Тело, Разум и Дисциплину до 50.',    cond: s => s.stats.body>=50 && s.stats.mind>=50 && s.stats.discipline>=50 },
+    { id:'collector3',  icon:'🎒', name:'Коллекционер Реликвий', desc:'Собери 3 реликвии.',                        cond: s => (s.relics||[]).length >= 3 },
+    { id:'bonus10',     icon:'⚡', name:'Сверх Плана',           desc:'Выполни 10 бонус-квестов.',                 cond: s => (s.bonusQuestsCompleted||0) >= 10 }
+  ];
+
+  // ===== STATE =====
+  function defaultState(){
+    return {
+      name: 'Безымянный Герой',
+      level: 1,
+      xp: 0,
+      stats: { body:10, mind:10, discipline:10 },
+      streak: 0,
+      lastFullDate: null,
+      difficulty: null,
+      today: null,
+      history: [],
+      relics: [],
+      unlockedAchievements: [],
+      totalQuestsCompleted: 0,
+      bonusQuestsCompleted: 0,
+      totalDaysFailed: 0,
+      personalQuest: { text:'', active:false },
+      freezeScrolls: 0,
+      lastRecoveryUsed: null,
+      weeklyQuest: null
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    }catch(e){ return defaultState(); }
+  }
+
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  let state = loadState();
+
+  function statPool(statKey, level, diffKey){
+    const isHyper = diffKey === 'hyperhardcore';
+    if(statKey === 'body') return isHyper ? hyperBodyPool(level) : bodyPool(level, diffKey);
+    if(statKey === 'mind') return isHyper ? hyperMindPool(level) : mindPool(level, diffKey);
+    return discPool(level, diffKey);
+  }
+
+  // ===== БОНУС-КВЕСТ (раз в несколько дней, необязательный) =====
+  function generateBonusQuest(dateStr, level, diffKey){
+    const rngRoll = seededRandom(dateStr+'-bonusRoll');
+    if(rngRoll() > 0.35) return null; // ~ 1 раз в 3 дня в среднем
+    const rngType = seededRandom(dateStr+'-bonusType');
+    const keys = ['body','mind','discipline'];
+    const statKey = keys[Math.floor(rngType()*keys.length)];
+    const rngPick = seededRandom(dateStr+'-bonusPick-'+statKey);
+    const text = pick(statPool(statKey, level, diffKey), rngPick);
+    const xpMult = (DIFFICULTY[diffKey] || DIFFICULTY.advanced).xpMult;
+    const reward = Math.round((80 + level*35) * xpMult);
+    return { statKey, text, reward, done:false };
+  }
+
+  // ===== ДУЭЛЬ (раз в ~4-5 дней, риск/награда) =====
+  function generateDuelQuest(dateStr, level, diffKey){
+    const rngRoll = seededRandom(dateStr+'-duelRoll');
+    if(rngRoll() > 0.22) return null; // в среднем раз в ~4-5 дней
+    const keys = ['body','mind','discipline'];
+    const rngA = seededRandom(dateStr+'-duelA');
+    const rngB = seededRandom(dateStr+'-duelB');
+    const kA = keys[Math.floor(rngA()*keys.length)];
+    let kB = keys[Math.floor(rngB()*keys.length)];
+    if(kB === kA) kB = keys[(keys.indexOf(kA)+1)%3];
+    const textA = pick(statPool(kA, level, diffKey), seededRandom(dateStr+'-duelPickA'));
+    const textB = pick(statPool(kB, level, diffKey), seededRandom(dateStr+'-duelPickB'));
+    const xpMult = (DIFFICULTY[diffKey] || DIFFICULTY.advanced).xpMult;
+    const reward = Math.round((50 + level*25) * xpMult * 2);
+    const penalty = Math.round(40 + level*5);
+    return { textA, textB, statA:kA, statB:kB, reward, penalty, done:false };
+  }
+
+  // ===== НЕДЕЛЯ (для недельного квеста) =====
+  function getWeekStart(dateStr){
+    const d = new Date(dateStr+'T00:00:00');
+    const day = d.getDay(); // 0=Sun
+    const diffToMonday = (day === 0) ? 6 : day - 1;
+    d.setDate(d.getDate() - diffToMonday);
+    return todayStr(d);
+  }
+
+  function computeAllDone(q){
+    if(!q) return false;
+    let done = q.body.done && q.mind.done && q.discipline.done;
+    if(q.personal) done = done && q.personal.done;
+    return done;
+  }
+
+  function generateTodayQuests(dateStr){
+    const level = state.level;
+    const diffKey = state.difficulty || 'advanced';
+    const rngBody = seededRandom(dateStr+'-body-'+level+'-'+diffKey);
+    const rngMind = seededRandom(dateStr+'-mind-'+level+'-'+diffKey);
+    const rngDisc = seededRandom(dateStr+'-disc-'+level+'-'+diffKey);
+    const today = {
+      date: dateStr,
+      difficulty: diffKey,
+      quests: {
+        body: { text: pick(statPool('body', level, diffKey), rngBody), done:false },
+        mind: { text: pick(statPool('mind', level, diffKey), rngMind), done:false },
+        discipline: { text: pick(statPool('discipline', level, diffKey), rngDisc), done:false }
+      },
+      bonus: generateBonusQuest(dateStr, level, diffKey),
+      duel: generateDuelQuest(dateStr, level, diffKey),
+      note: '',
+      xpGainedToday: 0,
+      frozen: false,
+      recovery: false
+    };
+    if(state.personalQuest && state.personalQuest.active && state.personalQuest.text){
+      today.quests.personal = { text: state.personalQuest.text, done:false };
+    }
+    return today;
+  }
+
+  function finalizeWeeklyQuest(){
+    const wq = state.weeklyQuest;
+    if(wq && !wq.claimed && wq.progress >= wq.target){
+      wq.claimed = true;
+      state.xp += wq.reward;
+      showToast(`🧭 Недельный квест выполнен! +${wq.reward} XP`);
+      let leveled = false;
+      while(state.xp >= xpToNext(state.level)){
+        state.xp -= xpToNext(state.level);
+        state.level += 1;
+        state.stats.body = Math.min(100, state.stats.body+5);
+        state.stats.mind = Math.min(100, state.stats.mind+5);
+        state.stats.discipline = Math.min(100, state.stats.discipline+5);
+        leveled = true;
+      }
+      if(leveled) showLevelUp();
+    }
+  }
+
+  function ensureToday(force){
+    const t = todayStr();
+    const diffKey = state.difficulty || 'advanced';
+    const isNewDay = !state.today || state.today.date !== t;
+    const diffChanged = state.today && state.today.difficulty !== diffKey;
+
+    if(isNewDay){
+      if(state.today){
+        const q = state.today.quests;
+        const rawAllDone = computeAllDone(q);
+        const protectedDay = !!(state.today.frozen || state.today.recovery);
+        const effectiveAllDone = rawAllDone || protectedDay;
+
+        let questsCompletedCount = 0;
+        ['body','mind','discipline'].forEach(k=>{ if(q[k].done) questsCompletedCount++; });
+        if(q.personal && q.personal.done) questsCompletedCount++;
+        if(state.today.bonus && state.today.bonus.done) questsCompletedCount++;
+
+        const historyEntry = {
+          date: state.today.date,
+          body: {text:q.body.text, done:q.body.done},
+          mind: {text:q.mind.text, done:q.mind.done},
+          discipline: {text:q.discipline.text, done:q.discipline.done},
+          allDone: effectiveAllDone,
+          note: state.today.note || '',
+          xpEarned: state.today.xpGainedToday || 0,
+          questsCompletedCount,
+          frozen: !!state.today.frozen,
+          recovery: !!state.today.recovery
+        };
+        if(q.personal) historyEntry.personal = {text:q.personal.text, done:q.personal.done};
+
+        // ===== ДУЭЛЬ: провал =====
+        if(state.today.duel && !state.today.duel.done){
+          const duel = state.today.duel;
+          state.xp = Math.max(0, state.xp - duel.penalty);
+          state.stats[duel.statA] = Math.max(0, state.stats[duel.statA] - 2);
+          state.stats[duel.statB] = Math.max(0, state.stats[duel.statB] - 2);
+          historyEntry.duelResult = 'failed';
+        } else if(state.today.duel && state.today.duel.done){
+          historyEntry.duelResult = 'won';
+        }
+
+        state.history.unshift(historyEntry);
+        state.history = state.history.slice(0,60);
+
+        // ===== ШТРАФ ЗА ПРОВАЛЕННЫЙ ДЕНЬ =====
+        if(!effectiveAllDone){
+          state.totalDaysFailed = (state.totalDaysFailed||0) + 1;
+          state.xp = Math.max(0, state.xp - 15);
+          ['body','mind','discipline'].forEach(key=>{
+            if(!q[key].done){
+              state.stats[key] = Math.max(0, state.stats[key] - 1);
+            }
+          });
+          if(q.personal && !q.personal.done){
+            state.stats.discipline = Math.max(0, state.stats.discipline - 1);
+          }
+        }
+
+        if(effectiveAllDone && !rawAllDone){
+          // защищённый день (заморозка/восстановление) — серия не прерывается и продолжает расти
+          state.streak += 1;
+          state.lastFullDate = state.today.date;
+          awardRelics();
+        }
+
+        if(state.lastFullDate){
+          const gap = daysBetween(state.lastFullDate, t);
+          if(gap > 1) state.streak = 0;
+        } else if(!effectiveAllDone){
+          // no full date recorded yet and yesterday incomplete -> streak stays 0
+        }
+
+        // ===== НЕДЕЛЬНЫЙ КВЕСТ =====
+        const wStart = getWeekStart(state.today.date);
+        if(!state.weeklyQuest || state.weeklyQuest.weekStart !== wStart){
+          finalizeWeeklyQuest();
+          const xpMult = (DIFFICULTY[diffKey] || DIFFICULTY.advanced).xpMult;
+          state.weeklyQuest = {
+            weekStart: wStart,
+            target: 5,
+            progress: 0,
+            claimed: false,
+            reward: Math.round((250 + state.level*40) * xpMult)
+          };
+        }
+        if(effectiveAllDone){
+          state.weeklyQuest.progress = Math.min(7, state.weeklyQuest.progress + 1);
+        }
+      }
+      state.today = generateTodayQuests(t);
+      if(!state.weeklyQuest){
+        const wStart = getWeekStart(t);
+        const xpMult = (DIFFICULTY[diffKey] || DIFFICULTY.advanced).xpMult;
+        state.weeklyQuest = {
+          weekStart: wStart,
+          target: 5,
+          progress: 0,
+          claimed: false,
+          reward: Math.round((250 + state.level*40) * xpMult)
+        };
+      }
+      saveState();
+      checkAchievements();
+    } else {
+      // ===== ЛИЧНЫЙ КВЕСТ: подключаем в течение дня, если активирован =====
+      if(state.today && state.personalQuest && state.personalQuest.active && state.personalQuest.text && !state.today.quests.personal){
+        state.today.quests.personal = { text: state.personalQuest.text, done:false };
+        saveState();
+      }
+      if((diffChanged || force) && state.today){
+        // сложность поменяли в течение того же дня — перегенерируем ещё не выполненные и не отредактированные вручную квесты
+        const q = state.today.quests;
+        const fresh = generateTodayQuests(t);
+        ['body','mind','discipline'].forEach(key=>{
+          if(!q[key].done && !q[key].edited) q[key] = fresh.quests[key];
+        });
+        if(!state.today.bonus || !state.today.bonus.done){
+          if(!(state.today.bonus && state.today.bonus.edited)){
+            state.today.bonus = fresh.bonus;
+          }
+        }
+        state.today.difficulty = diffKey;
+        saveState();
+      }
+    }
+  }
+
+  // ===== GAME LOGIC =====
+  function completeQuest(key){
+    if(key === 'bonus'){
+      const bonus = state.today.bonus;
+      if(!bonus || bonus.done) return;
+      bonus.done = true;
+      state.xp += bonus.reward;
+      state.today.xpGainedToday = (state.today.xpGainedToday||0) + bonus.reward;
+      state.stats[bonus.statKey] = Math.min(100, state.stats[bonus.statKey] + 3);
+      state.bonusQuestsCompleted = (state.bonusQuestsCompleted||0) + 1;
+
+      let leveledUpBonus = false;
+      while(state.xp >= xpToNext(state.level)){
+        state.xp -= xpToNext(state.level);
+        state.level += 1;
+        state.stats.body = Math.min(100, state.stats.body+5);
+        state.stats.mind = Math.min(100, state.stats.mind+5);
+        state.stats.discipline = Math.min(100, state.stats.discipline+5);
+        leveledUpBonus = true;
+      }
+
+      checkAchievements();
+      saveState();
+      render();
+      if(leveledUpBonus) showLevelUp();
+      return;
+    }
+
+    if(key === 'duel'){
+      const duel = state.today.duel;
+      if(!duel || duel.done) return;
+      duel.done = true;
+      state.xp += duel.reward;
+      state.today.xpGainedToday = (state.today.xpGainedToday||0) + duel.reward;
+      state.stats[duel.statA] = Math.min(100, state.stats[duel.statA] + 3);
+      state.stats[duel.statB] = Math.min(100, state.stats[duel.statB] + 3);
+
+      let leveledUpDuel = false;
+      while(state.xp >= xpToNext(state.level)){
+        state.xp -= xpToNext(state.level);
+        state.level += 1;
+        state.stats.body = Math.min(100, state.stats.body+5);
+        state.stats.mind = Math.min(100, state.stats.mind+5);
+        state.stats.discipline = Math.min(100, state.stats.discipline+5);
+        leveledUpDuel = true;
+      }
+
+      checkAchievements();
+      saveState();
+      render();
+      if(leveledUpDuel) showLevelUp();
+      return;
+    }
+
+    const quest = state.today.quests[key];
+    if(!quest || quest.done) return;
+    quest.done = true;
+    state.totalQuestsCompleted = (state.totalQuestsCompleted||0) + 1;
+
+    const xpMult = (DIFFICULTY[state.difficulty] || DIFFICULTY.advanced).xpMult;
+    const reward = Math.round((50 + state.level*25) * xpMult);
+    state.xp += reward;
+    state.today.xpGainedToday = (state.today.xpGainedToday||0) + reward;
+
+    const statKey = key === 'personal' ? 'discipline' : key;
+    state.stats[statKey] = Math.min(100, state.stats[statKey] + 2);
+
+    let leveledUp = false;
+    while(state.xp >= xpToNext(state.level)){
+      state.xp -= xpToNext(state.level);
+      state.level += 1;
+      state.stats.body = Math.min(100, state.stats.body+5);
+      state.stats.mind = Math.min(100, state.stats.mind+5);
+      state.stats.discipline = Math.min(100, state.stats.discipline+5);
+      leveledUp = true;
+    }
+
+    const q = state.today.quests;
+    if(computeAllDone(q)){
+      state.streak += 1;
+      state.lastFullDate = state.today.date;
+      awardRelics();
+      maybeAwardFreezeScroll();
+    }
+
+    checkAchievements();
+    saveState();
+    render();
+
+    if(leveledUp){
+      showLevelUp();
+    }
+  }
+
+  // ===== РЕЛИКВИИ: выдача =====
+  function awardRelics(){
+    RELIC_MILESTONES.forEach(m=>{
+      if(state.streak >= m.days && !state.relics.some(r=>r.id===m.id)){
+        state.relics.push({ id:m.id, name:m.name, icon:m.icon, desc:m.desc, dateObtained: todayStr() });
+        showToast(`${m.icon} Новая реликвия: «${m.name}»`);
+      }
+    });
+  }
+
+  // ===== СВИТОК ЗАМОРОЗКИ: редкая награда за полный день =====
+  function maybeAwardFreezeScroll(){
+    if(state.freezeScrolls >= 3) return;
+    if(Math.random() < 0.12){
+      state.freezeScrolls = (state.freezeScrolls||0) + 1;
+      showToast('🧊 Получен свиток заморозки серии!');
+    }
+  }
+
+  // ===== АЧИВКИ: проверка =====
+  function checkAchievements(){
+    ACHIEVEMENTS.forEach(a=>{
+      if(!state.unlockedAchievements.includes(a.id) && a.cond(state)){
+        state.unlockedAchievements.push(a.id);
+        showToast(`🏆 Ачивка: «${a.name}»`);
+      }
+    });
+  }
+
+  // ===== ТОСТЫ =====
+  function showToast(message){
+    const container = document.getElementById('toastContainer');
+    if(!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(()=> el.remove(), 4000);
+  }
+
+  function showLevelUp(){
+    document.getElementById('newLevelNum').textContent = state.level;
+    const overlay = document.getElementById('levelUpOverlay');
+    overlay.classList.add('show');
+    playLevelUpSound();
+  }
+
+  function playLevelUpSound(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+
+      const boom = ctx.createOscillator();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(150, now);
+      boom.frequency.exponentialRampToValueAtTime(35, now+0.5);
+      const boomGain = ctx.createGain();
+      boomGain.gain.setValueAtTime(1, now);
+      boomGain.gain.exponentialRampToValueAtTime(0.001, now+0.8);
+      boom.connect(boomGain).connect(ctx.destination);
+      boom.start(now); boom.stop(now+0.85);
+
+      [440, 660, 880, 1320].forEach((f,i)=>{
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.25, now+0.05*i+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now+1.3);
+        o.connect(g).connect(ctx.destination);
+        o.start(now+0.04*i); o.stop(now+1.3);
+      });
+
+      const bufferSize = ctx.sampleRate * 0.3;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = 'highpass';
+      noiseFilter.frequency.value = 1500;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.6, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now+0.3);
+      noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noise.start(now);
+    }catch(e){ /* audio not available */ }
+  }
+
+  // ===== RENDER =====
+  const STAT_META = {
+    body: {icon:'💪', label:'Тело'},
+    mind: {icon:'🧠', label:'Разум'},
+    discipline: {icon:'🕯️', label:'Дисциплина'},
+    personal: {icon:'📌', label:'Личный квест'}
+  };
+
+  function render(){
+    document.getElementById('charNameDisplay').textContent = state.name;
+    document.getElementById('levelBadge').innerHTML = state.level + '<small>LVL</small>';
+
+    const curTitle = getCurrentTitle(state.level);
+    document.getElementById('titleBadge').textContent = curTitle ? '« ' + curTitle.name + ' »' : '';
+
+    const need = xpToNext(state.level);
+    document.getElementById('xpLabel').textContent = `${state.xp} / ${need}`;
+    document.getElementById('xpBarFill').style.width = Math.min(100, (state.xp/need)*100) + '%';
+
+    document.getElementById('streakVal').textContent = state.streak;
+    document.getElementById('diffBadge').textContent = (DIFFICULTY[state.difficulty] || DIFFICULTY.advanced).label;
+
+    document.getElementById('bodyVal').textContent = state.stats.body;
+    document.getElementById('bodyBar').style.width = state.stats.body + '%';
+    document.getElementById('mindVal').textContent = state.stats.mind;
+    document.getElementById('mindBar').style.width = state.stats.mind + '%';
+    document.getElementById('discVal').textContent = state.stats.discipline;
+    document.getElementById('discBar').style.width = state.stats.discipline + '%';
+
+    renderResourceRow();
+    renderWeeklyCard();
+    renderQuests();
+    renderPersonalSetup();
+    renderNote();
+    renderHistory();
+    renderCharacterTab();
+    renderInventory();
+    renderAchievements();
+    renderCharts();
+  }
+
+  // ===== РЕСУРСЫ: заморозка / восстановление =====
+  function canUseRecovery(){
+    if(!state.lastRecoveryUsed) return true;
+    return daysBetween(state.lastRecoveryUsed, todayStr()) >= 30;
+  }
+
+  function renderResourceRow(){
+    const row = document.getElementById('resourceRow');
+    if(!row) return;
+    const dayProtected = !!(state.today.frozen || state.today.recovery);
+    const freezeCount = state.freezeScrolls || 0;
+    const freezeDisabled = dayProtected || freezeCount <= 0;
+    const recoveryDisabled = dayProtected || !canUseRecovery();
+    row.innerHTML = `
+      <button class="resource-btn" id="freezeBtn" ${freezeDisabled?'disabled':''} title="Пропусти день без сброса серии">
+        🧊 Свиток заморозки <span class="count">(${freezeCount})</span>
+      </button>
+      <button class="resource-btn" id="recoveryBtn" ${recoveryDisabled?'disabled':''} title="Облегчённый день без штрафа, доступно раз в месяц">
+        🩹 Режим восстановления
+      </button>
+    `;
+    const freezeBtn = document.getElementById('freezeBtn');
+    if(freezeBtn) freezeBtn.addEventListener('click', ()=>{
+      if(freezeCount<=0 || dayProtected) return;
+      if(!confirm('Использовать свиток заморозки серии? Сегодняшний день будет засчитан без штрафа, серия не прервётся.')) return;
+      state.freezeScrolls -= 1;
+      state.today.frozen = true;
+      saveState();
+      render();
+      showToast('🧊 Свиток использован — серия под защитой.');
+    });
+    const recoveryBtn = document.getElementById('recoveryBtn');
+    if(recoveryBtn) recoveryBtn.addEventListener('click', ()=>{
+      if(recoveryDisabled) return;
+      if(!confirm('Активировать режим восстановления? Сегодняшний день пройдёт без штрафа и без разрыва серии. Доступно раз в 30 дней.')) return;
+      state.lastRecoveryUsed = todayStr();
+      state.today.recovery = true;
+      saveState();
+      render();
+      showToast('🩹 Режим восстановления активен. Отдыхай и возвращайся к пути.');
+    });
+  }
+
+  // ===== НЕДЕЛЬНЫЙ КВЕСТ: рендер =====
+  function renderWeeklyCard(){
+    const card = document.getElementById('weeklyCard');
+    if(!card) return;
+    const wq = state.weeklyQuest;
+    if(!wq){ card.style.display='none'; return; }
+    card.style.display = 'block';
+    const pct = Math.min(100, (wq.progress/wq.target)*100);
+    card.innerHTML = `
+      <div class="weekly-title">🧭 Недельное испытание</div>
+      <div class="weekly-desc">Выполни ${wq.target} из 7 дней полностью на этой неделе.</div>
+      <div class="weekly-progress-label"><span>${wq.progress} / ${wq.target} дней</span><span>+${wq.reward} XP</span></div>
+      <div class="weekly-bar-bg"><div class="weekly-bar-fill" style="width:${pct}%"></div></div>
+      ${wq.claimed ? '<div class="weekly-claimed">✓ Награда получена</div>' : ''}
+    `;
+  }
+
+  // ===== ЛИЧНЫЙ КВЕСТ: настройка =====
+  function renderPersonalSetup(){
+    const wrap = document.getElementById('personalSetup');
+    if(!wrap) return;
+    const pq = state.personalQuest || { text:'', active:false };
+    wrap.innerHTML = `
+      <div class="personal-setup-title">🎯 ЛИЧНЫЙ КВЕСТ (свой 4-й обязательный)</div>
+      <input type="text" id="personalQuestInput" maxlength="120" placeholder="Например: Позвонить родителям" value="${(pq.text||'').replace(/"/g,'&quot;')}">
+      <div class="personal-setup-row">
+        <label><input type="checkbox" id="personalQuestActive" ${pq.active?'checked':''}> Показывать каждый день как обязательный</label>
+        <button type="button" id="personalQuestSave">Сохранить</button>
+      </div>
+    `;
+    document.getElementById('personalQuestSave').addEventListener('click', ()=>{
+      const text = document.getElementById('personalQuestInput').value.trim();
+      const active = document.getElementById('personalQuestActive').checked;
+      state.personalQuest = { text, active: active && !!text };
+      if(state.personalQuest.active){
+        if(!state.today.quests.personal){
+          state.today.quests.personal = { text, done:false };
+        } else {
+          state.today.quests.personal.text = text;
+        }
+      } else {
+        delete state.today.quests.personal;
+      }
+      saveState();
+      render();
+      showToast('🎯 Личный квест обновлён.');
+    });
+  }
+
+  // ===== ЗАМЕТКА К ДНЮ =====
+  function renderNote(){
+    const input = document.getElementById('dayNoteInput');
+    if(!input) return;
+    if(document.activeElement !== input){
+      input.value = state.today.note || '';
+    }
+    let saveTimer = null;
+    input.oninput = function(){
+      clearTimeout(saveTimer);
+      const hint = document.getElementById('noteSavedHint');
+      if(hint) hint.textContent = '';
+      saveTimer = setTimeout(()=>{
+        state.today.note = input.value;
+        saveState();
+        if(hint) hint.textContent = 'Сохранено ✓';
+      }, 500);
+    };
+  }
+
+  function renderCharacterTab(){
+    const level = state.level;
+    const tier = getTier(level);
+    const curTitle = getCurrentTitle(level);
+
+    document.getElementById('avatarIcon').textContent = tier.icon;
+    document.getElementById('avatarTierName').textContent = tier.name;
+    document.getElementById('avatarTitle').textContent = curTitle ? '« ' + curTitle.name + ' »' : 'Титул ещё не получен';
+
+    if(tier.max === Infinity){
+      document.getElementById('tierProgressLabel').textContent = 'Максимальный ранг достигнут';
+      document.getElementById('tierProgressFill').style.width = '100%';
+    } else {
+      const span = tier.max - tier.min + 1;
+      const done = level - tier.min + 1;
+      document.getElementById('tierProgressLabel').textContent = `${done} / ${span} lvl`;
+      document.getElementById('tierProgressFill').style.width = Math.min(100, (done/span)*100) + '%';
+    }
+
+    const tierListEl = document.getElementById('tierList');
+    tierListEl.innerHTML = '';
+    TIERS.forEach(t=>{
+      const unlocked = level >= t.min;
+      const isCurrent = t === tier;
+      const div = document.createElement('div');
+      div.className = 'tier-item' + (unlocked?' unlocked':'') + (isCurrent?' current':'');
+      const rangeText = t.max === Infinity ? `${t.min}+` : `${t.min}-${t.max}`;
+      div.innerHTML = `
+        <span class="t-icon">${t.icon}</span>
+        <span class="t-name">${t.name}</span>
+        <span class="t-range">${unlocked ? 'ур. '+rangeText : 'заблокировано до '+t.min+' ур.'}</span>
+      `;
+      tierListEl.appendChild(div);
+    });
+
+    const titleListEl = document.getElementById('titleList');
+    titleListEl.innerHTML = '';
+    TITLES.forEach(t=>{
+      const unlocked = level >= t.level;
+      const isCurrent = curTitle && curTitle.level === t.level;
+      const div = document.createElement('div');
+      div.className = 'title-item' + (unlocked?' unlocked':'') + (isCurrent?' current':'');
+      div.innerHTML = `
+        <span class="t-icon">${unlocked ? '🏅' : '🔒'}</span>
+        <span class="t-name">${t.name}</span>
+        <span class="t-range">${unlocked ? 'ур. '+t.level : 'откроется на '+t.level+' ур.'}</span>
+      `;
+      titleListEl.appendChild(div);
+    });
+  }
+
+  function renderQuests(){
+    const list = document.getElementById('questsList');
+    list.innerHTML = '';
+    const order = ['body','mind','discipline'];
+    if(state.today.quests.personal) order.push('personal');
+    order.forEach(key=>{
+      const q = state.today.quests[key];
+      const meta = STAT_META[key];
+      const xpMult = (DIFFICULTY[state.difficulty] || DIFFICULTY.advanced).xpMult;
+      const reward = Math.round((50 + state.level*25) * xpMult);
+      const card = document.createElement('div');
+      card.className = 'quest-card' + (key==='personal' ? ' personal' : '') + (q.done ? ' done' : '');
+      card.dataset.key = key;
+      const editBtn = key === 'personal'
+        ? ''
+        : (!q.done ? `<button class="quest-edit-btn" data-editkey="${key}" title="Изменить квест, если не подходит">✎</button>` : '');
+      card.innerHTML = `
+        <div class="stat-tag">${meta.icon}</div>
+        <div class="quest-body">
+          <div class="quest-title">${meta.label}${q.edited ? '<span class="edited-tag">изменено</span>' : ''}</div>
+          <div class="quest-desc">${q.text}</div>
+          <div class="quest-xp">Награда: ${reward} XP</div>
+        </div>
+        <div class="quest-controls">
+          <input type="checkbox" class="checkbox" ${q.done?'checked disabled':''} data-key="${key}">
+          ${editBtn}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+
+    if(state.today.bonus){
+      const b = state.today.bonus;
+      const meta = STAT_META[b.statKey];
+      const card = document.createElement('div');
+      card.className = 'quest-card bonus' + (b.done ? ' done' : '');
+      card.dataset.key = 'bonus';
+      card.innerHTML = `
+        <div class="stat-tag">⚡</div>
+        <div class="quest-body">
+          <div class="quest-title">Бонус-квест · ${meta.label}${b.edited ? '<span class="edited-tag">изменено</span>' : ''}</div>
+          <div class="quest-desc">${b.text}</div>
+          <div class="quest-xp">Награда: ${b.reward} XP (сверх плана!)</div>
+        </div>
+        <div class="quest-controls">
+          <input type="checkbox" class="checkbox" ${b.done?'checked disabled':''} data-key="bonus">
+          ${!b.done ? `<button class="quest-edit-btn" data-editkey="bonus" title="Изменить бонус-квест">✎</button>` : ''}
+        </div>
+      `;
+      list.appendChild(card);
+    }
+
+    if(state.today.duel){
+      const d = state.today.duel;
+      const metaA = STAT_META[d.statA];
+      const metaB = STAT_META[d.statB];
+      const card = document.createElement('div');
+      card.className = 'quest-card duel' + (d.done ? ' done' : '');
+      card.dataset.key = 'duel';
+      card.innerHTML = `
+        <div class="stat-tag">⚔️</div>
+        <div class="quest-body">
+          <div class="quest-title">Дуэльный челлендж · ${metaA.label} + ${metaB.label}</div>
+          <div class="quest-desc">${d.textA} <br>+ ${d.textB}</div>
+          <div class="quest-xp">Награда: ${d.reward} XP (×2)</div>
+          <div class="duel-risk">⚠ Провал: −${d.penalty} XP и −2 к обоим показателям</div>
+        </div>
+        <div class="quest-controls">
+          <input type="checkbox" class="checkbox" ${d.done?'checked disabled':''} data-key="duel">
+        </div>
+      `;
+      list.appendChild(card);
+    }
+
+    list.querySelectorAll('.checkbox').forEach(cb=>{
+      cb.addEventListener('change', function(){
+        completeQuest(this.dataset.key);
+      });
+    });
+    list.querySelectorAll('.quest-edit-btn').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        openQuestEditor(this.dataset.editkey);
+      });
+    });
+  }
+
+  function getQuestObj(key){
+    return key === 'bonus' ? state.today.bonus : state.today.quests[key];
+  }
+
+  function openQuestEditor(key){
+    const card = document.querySelector(`.quest-card[data-key="${key}"]`);
+    if(!card) return;
+    const q = getQuestObj(key);
+    if(!q || q.done) return;
+    const bodyEl = card.querySelector('.quest-desc');
+    const wrap = document.createElement('div');
+    wrap.className = 'quest-edit-wrap';
+    wrap.innerHTML = `
+      <textarea class="quest-edit-input" maxlength="200">${q.text}</textarea>
+      <div class="quest-edit-btns">
+        <button type="button" class="quest-edit-save">Сохранить</button>
+        <button type="button" class="quest-edit-reroll">🎲 Другой вариант</button>
+        <button type="button" class="quest-edit-cancel">Отмена</button>
+      </div>
+    `;
+    bodyEl.replaceWith(wrap);
+    const textarea = wrap.querySelector('.quest-edit-input');
+    textarea.focus();
+    textarea.select();
+
+    wrap.querySelector('.quest-edit-save').addEventListener('click', ()=>{
+      const val = textarea.value.trim();
+      if(val){
+        q.text = val;
+        q.edited = true;
+        saveState();
+      }
+      render();
+    });
+    wrap.querySelector('.quest-edit-reroll').addEventListener('click', ()=>{
+      const level = state.level;
+      const diffKey = state.difficulty || 'advanced';
+      const statKey = key === 'bonus' ? q.statKey : key;
+      const pool = statPool(statKey, level, diffKey);
+      const alternatives = pool.filter(p=>p!==textarea.value);
+      textarea.value = alternatives.length ? alternatives[Math.floor(Math.random()*alternatives.length)] : pool[0];
+    });
+    wrap.querySelector('.quest-edit-cancel').addEventListener('click', ()=> render());
+  }
+
+  // ===== ИНВЕНТАРЬ / РЕЛИКВИИ =====
+  function renderInventory(){
+    const grid = document.getElementById('relicGrid');
+    if(!grid) return;
+    grid.innerHTML = '';
+    RELIC_MILESTONES.forEach(m=>{
+      const owned = state.relics.find(r=>r.id===m.id);
+      const div = document.createElement('div');
+      div.className = 'relic-card' + (owned ? ' unlocked' : '');
+      div.innerHTML = `
+        <div class="relic-icon">${owned ? m.icon : '❓'}</div>
+        <div class="relic-name">${owned ? m.name : '???'}</div>
+        <div class="relic-desc">${owned ? m.desc : `Серия ${m.days} дней подряд`}</div>
+        ${owned ? `<div class="relic-date">получено ${owned.dateObtained}</div>` : `<div class="relic-locked-label">заблокировано</div>`}
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  // ===== АЧИВКИ =====
+  function renderAchievements(){
+    const grid = document.getElementById('achGrid');
+    if(!grid) return;
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a=>{
+      const unlocked = state.unlockedAchievements.includes(a.id);
+      const div = document.createElement('div');
+      div.className = 'ach-card' + (unlocked ? ' unlocked' : '');
+      div.innerHTML = `
+        <div class="ach-icon">${unlocked ? a.icon : '🔒'}</div>
+        <div>
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+        </div>
+        <div class="ach-status">${unlocked ? 'получено' : 'заблокировано'}</div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function renderHistory(){
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    if(!state.history.length){
+      list.innerHTML = '<div class="empty-msg">Летопись пуста. Заверши свой первый день, чтобы начать историю.</div>';
+      return;
+    }
+    state.history.slice(0,7).forEach(day=>{
+      const card = document.createElement('div');
+      card.className = 'history-card';
+      let statusHtml;
+      if(day.frozen){
+        statusHtml = '<div class="history-full">🧊 День под заморозкой</div>';
+      } else if(day.recovery){
+        statusHtml = '<div class="history-full">🩹 Режим восстановления</div>';
+      } else if(day.allDone){
+        statusHtml = '<div class="history-full">Все квесты пройдены</div>';
+      } else {
+        statusHtml = '<div class="history-fail">⚠ Провален (−XP/−стат)</div>';
+      }
+      let duelHtml = '';
+      if(day.duelResult === 'won') duelHtml = '<div class="history-full">⚔️ Дуэль выиграна</div>';
+      if(day.duelResult === 'failed') duelHtml = '<div class="history-fail">⚔️ Дуэль провалена</div>';
+      card.innerHTML = `
+        <div class="history-date">${day.date}</div>
+        <div class="history-icons">
+          <span class="${day.body.done?'':'faded'}" title="${day.body.text}">💪</span>
+          <span class="${day.mind.done?'':'faded'}" title="${day.mind.text}">🧠</span>
+          <span class="${day.discipline.done?'':'faded'}" title="${day.discipline.text}">🕯️</span>
+          ${day.personal ? `<span class="${day.personal.done?'':'faded'}" title="${day.personal.text}">📌</span>` : ''}
+        </div>
+        ${statusHtml}
+        ${duelHtml}
+        ${day.note ? `<div class="history-note">📝 ${day.note}</div>` : ''}
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // ===== ГРАФИКИ =====
+  let chartRange = 'week';
+
+  function formatShortDate(dateStr){
+    const parts = dateStr.split('-');
+    return parts[2]+'.'+parts[1];
+  }
+
+  function getChartData(){
+    const days = chartRange === 'week' ? 7 : 30;
+    const slice = state.history.slice(0, days).slice().reverse();
+    return slice.map(day=>({
+      label: formatShortDate(day.date),
+      xp: day.xpEarned || 0,
+      quests: day.questsCompletedCount || 0
+    }));
+  }
+
+  function drawBarChart(canvas, data, valueKey, color){
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const cssWidth = canvas.parentElement.clientWidth - 28;
+    const cssHeight = 160;
+    canvas.width = cssWidth * dpr;
+    canvas.height = cssHeight * dpr;
+    canvas.style.width = cssWidth + 'px';
+    canvas.style.height = cssHeight + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssWidth,cssHeight);
+
+    if(!data.length){
+      ctx.fillStyle = '#8f8496';
+      ctx.font = '14px Cormorant Garamond, serif';
+      ctx.fillText('Пока нет данных', 10, cssHeight/2);
+      return;
+    }
+
+    const maxVal = Math.max(1, ...data.map(d=>d[valueKey]));
+    const padBottom = 24;
+    const padTop = 10;
+    const chartH = cssHeight - padBottom - padTop;
+    const barGap = 6;
+    const barW = Math.max(4, (cssWidth / data.length) - barGap);
+
+    data.forEach((d,i)=>{
+      const x = i * (barW+barGap) + barGap/2;
+      const h = (d[valueKey]/maxVal) * chartH;
+      const y = padTop + (chartH - h);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, barW, h);
+
+      ctx.fillStyle = '#8f8496';
+      ctx.font = '9px Cormorant Garamond, serif';
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillText(d.label, x + barW/2, cssHeight-8);
+      ctx.restore();
+    });
+  }
+
+  function renderCharts(){
+    const summaryRow = document.getElementById('chartSummaryRow');
+    if(!summaryRow) return;
+    const data = getChartData();
+    const totalXp = data.reduce((s,d)=>s+d.xp,0);
+    const totalQuests = data.reduce((s,d)=>s+d.quests,0);
+    const fullDaysCount = state.history.slice(0, chartRange==='week'?7:30).filter(d=>d.allDone).length;
+    summaryRow.innerHTML = `
+      <div class="chart-summary-item"><div class="chart-summary-val">${totalXp}</div><div class="chart-summary-lbl">XP всего</div></div>
+      <div class="chart-summary-item"><div class="chart-summary-val">${totalQuests}</div><div class="chart-summary-lbl">квестов</div></div>
+      <div class="chart-summary-item"><div class="chart-summary-val">${fullDaysCount}</div><div class="chart-summary-lbl">полных дней</div></div>
+      <div class="chart-summary-item"><div class="chart-summary-val">${state.streak}</div><div class="chart-summary-lbl">серия</div></div>
+    `;
+    drawBarChart(document.getElementById('xpChartCanvas'), data, 'xp', '#d4af37');
+    drawBarChart(document.getElementById('questsChartCanvas'), data, 'quests', '#3a7ca5');
+  }
+
+  document.querySelectorAll('.chart-range-btn').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.chart-range-btn').forEach(b=>b.classList.remove('active'));
+      this.classList.add('active');
+      chartRange = this.dataset.range;
+      renderCharts();
+    });
+  });
+
+  // ===== ЭКСПОРТ / ИМПОРТ JSON =====
+  const exportJsonBtn = document.getElementById('exportJsonBtn');
+  if(exportJsonBtn) exportJsonBtn.addEventListener('click', function(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reality-rpg-save-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('⬇️ Прогресс экспортирован.');
+  });
+
+  const importJsonInput = document.getElementById('importJsonInput');
+  if(importJsonInput) importJsonInput.addEventListener('change', function(){
+    const file = this.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        const parsed = JSON.parse(e.target.result);
+        if(!confirm('Импортировать этот файл? Текущий прогресс будет заменён.')) return;
+        state = Object.assign(defaultState(), parsed);
+        saveState();
+        ensureToday();
+        render();
+        attachNameHandler();
+        showToast('⬆️ Прогресс импортирован.');
+      }catch(err){
+        alert('Не удалось прочитать файл сохранения.');
+      }
+    };
+    reader.readAsText(file);
+    this.value = '';
+  });
+
+  // ===== ЭКСПОРТ КАРТОЧКИ ДНЯ =====
+  const exportCardBtn = document.getElementById('exportCardBtn');
+  if(exportCardBtn) exportCardBtn.addEventListener('click', function(){
+    const canvas = document.createElement('canvas');
+    canvas.width = 800; canvas.height = 450;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0,0,800,450);
+    grad.addColorStop(0,'#15111c');
+    grad.addColorStop(1,'#0a0810');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,800,450);
+
+    ctx.strokeStyle = '#8a7226';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(20,20,760,410);
+
+    ctx.fillStyle = '#f5d98a';
+    ctx.font = '700 34px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚔ REALITY RPG ⚔', 400, 80);
+
+    ctx.fillStyle = '#e8dfd0';
+    ctx.font = '26px Georgia, serif';
+    ctx.fillText(state.name, 400, 130);
+
+    ctx.font = '20px Georgia, serif';
+    ctx.fillStyle = '#8f8496';
+    ctx.fillText(`Уровень ${state.level} · Серия ${state.streak} дней`, 400, 165);
+
+    const q = state.today.quests;
+    let y = 220;
+    ctx.textAlign = 'left';
+    const rows = [
+      ['💪 Тело', q.body.done],
+      ['🧠 Разум', q.mind.done],
+      ['🕯️ Дисциплина', q.discipline.done]
+    ];
+    if(q.personal) rows.push(['📌 '+STAT_META.personal.label, q.personal.done]);
+    rows.forEach(([label, done])=>{
+      ctx.fillStyle = done ? '#d4af37' : '#5a5560';
+      ctx.font = '22px Georgia, serif';
+      ctx.fillText((done?'✓ ':'○ ')+label, 90, y);
+      y += 40;
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5d98a';
+    ctx.font = '20px Georgia, serif';
+    ctx.fillText(`+${state.today.xpGainedToday || 0} XP сегодня`, 400, y+20);
+
+    ctx.fillStyle = '#8f8496';
+    ctx.font = '14px Georgia, serif';
+    ctx.fillText(todayStr(), 400, 410);
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reality-rpg-day-${todayStr()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('🖼️ Карточка дня сохранена.');
+  });
+
+  // ===== NAME EDIT =====
+  document.getElementById('charNameDisplay').addEventListener('click', function(){
+    const current = state.name;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = current;
+    input.maxLength = 30;
+    this.replaceWith(input);
+    input.focus();
+    input.select();
+    function commit(){
+      const val = input.value.trim() || 'Безымянный Герой';
+      state.name = val;
+      saveState();
+      const span = document.createElement('span');
+      span.className = 'char-name';
+      span.id = 'charNameDisplay';
+      span.textContent = val;
+      span.addEventListener('click', arguments.callee.caller);
+      input.replaceWith(span);
+      render();
+      attachNameHandler();
+    }
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); });
+  });
+
+  function attachNameHandler(){
+    const el = document.getElementById('charNameDisplay');
+    el.onclick = function(){
+      const current = state.name;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = current;
+      input.maxLength = 30;
+      el.replaceWith(input);
+      input.focus();
+      input.select();
+      function commit(){
+        const val = input.value.trim() || 'Безымянный Герой';
+        state.name = val;
+        saveState();
+        const span = document.createElement('span');
+        span.className = 'char-name';
+        span.id = 'charNameDisplay';
+        span.textContent = val;
+        input.replaceWith(span);
+        attachNameHandler();
+      }
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); });
+    };
+  }
+
+  // ===== TABS =====
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ===== LEVEL UP CLOSE =====
+  document.getElementById('levelUpClose').addEventListener('click', function(){
+    document.getElementById('levelUpOverlay').classList.remove('show');
+  });
+
+  // ===== DIFFICULTY OVERLAY =====
+  function openDifficultyOverlay(mandatory){
+    const overlay = document.getElementById('diffOverlay');
+    overlay.classList.add('show');
+    document.querySelectorAll('.diff-card').forEach(c=>{
+      c.classList.toggle('selected', c.dataset.diff === state.difficulty);
+    });
+    let skipBtn = document.getElementById('diffSkipBtn');
+    if(!mandatory){
+      if(!skipBtn){
+        skipBtn = document.createElement('button');
+        skipBtn.id = 'diffSkipBtn';
+        skipBtn.className = 'diff-skip';
+        skipBtn.textContent = 'Отмена';
+        skipBtn.addEventListener('click', ()=> overlay.classList.remove('show'));
+        overlay.appendChild(skipBtn);
+      }
+    } else if(skipBtn){
+      skipBtn.remove();
+    }
+  }
+
+  document.querySelectorAll('.diff-card').forEach(card=>{
+    card.addEventListener('click', function(){
+      state.difficulty = this.dataset.diff;
+      saveState();
+      ensureToday(true);
+      render();
+      document.getElementById('diffOverlay').classList.remove('show');
+    });
+  });
+
+  document.getElementById('difficultyBtn').addEventListener('click', ()=> openDifficultyOverlay(false));
+  document.getElementById('diffBadge').addEventListener('click', ()=> openDifficultyOverlay(false));
+
+  // ===== RESET =====
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('Сбросить весь прогресс героя без возможности восстановления?')){
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      ensureToday();
+      render();
+      attachNameHandler();
+      openDifficultyOverlay(true);
+    }
+  });
+
+  // ===== INIT =====
+  ensureToday();
+  render();
+  attachNameHandler();
+  if(!state.difficulty){
+    openDifficultyOverlay(true);
+  }
+})();
+</script>
+</body>
+</html>
